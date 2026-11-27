@@ -68,12 +68,29 @@ def explain(word):
     )
 
 
+def valid_entry(word):
+    """Mirror the sealed scorer's gate: UTF-8 text of 1 to 30 characters,
+    not only white space, exactly one word (no phrase, no caption)."""
+    if not isinstance(word, str):
+        return False
+    if not 1 <= len(word) <= 30:
+        return False
+    if not word.strip():
+        return False
+    if " " in word or "\n" in word or "\t" in word:
+        return False
+    try:
+        word.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def get_entry():
-    """Return the entry word, verified against the scoring table."""
+    """Return the entry word, verified against the scoring table and the gate."""
     word = pick()
     assert word == ENTRY, f"scoring drift: table picks {word}, expected {ENTRY}"
-    assert " " not in word and "\n" not in word, "entry must be a single word"
-    assert len(word) <= 30, "entry must be max 30 characters"
+    assert valid_entry(word), f"entry fails the gate: {word!r}"
     return word
 
 
